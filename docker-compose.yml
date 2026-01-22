@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  ragnarok-db:
+    image: mysql:8.0
+    container_name: ragnarok-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ragnarok
+      MYSQL_USER: ragnarok
+      MYSQL_PASSWORD: ragnarok
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  ragnarok-server:
+    image: dokgu/ragnarok-server:latest
+    container_name: ragnarok-server
+    depends_on:
+      - ragnarok-db
+    ports:
+      - "6900:6900" # Login
+      - "6121:6121" # Char
+      - "5121:5121" # Map
+    volumes:
+      - ./conf:/app/conf # Optional: for custom config
+    restart: unless-stopped
+
+volumes:
+  db_data:
